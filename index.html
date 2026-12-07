@@ -1,0 +1,22 @@
+insert into roteiros_status (post_id, gravado) values
+  ('Post 02', false),
+  ('Post 04', false),
+  ('Post 06', false),
+  ('Post 08', false),
+  ('Post 10', false),
+  ('Post 12', false)
+on conflict (post_id) do nothing;
+
+alter table roteiros_status enable row level security;
+
+drop policy if exists "Permitir leitura publica" on roteiros_status;
+create policy "Permitir leitura publica"
+on roteiros_status for select using (true);
+
+drop policy if exists "Permitir atualizacao publica" on roteiros_status;
+create policy "Permitir atualizacao publica"
+on roteiros_status for update using (true);
+
+drop policy if exists "Permitir insercao publica" on roteiros_status;
+create policy "Permitir insercao publica"
+on roteiros_status for insert with check (true);
