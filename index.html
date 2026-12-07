@@ -13,6 +13,9 @@
       --primary-dark: #0F2942;
       --primary-light: #EFF6FF;
       --primary-border: #BFDBFE;
+      --alert-red: #DC2626;
+      --alert-red-dark: #7F1D1D;
+      --alert-red-light: #FEF2F2;
       --bg: #F1F5F9;
       --surface: #FFFFFF;
       --text-main: #0F172A;
@@ -22,6 +25,8 @@
       --success: #059669;
       --success-bg: #ECFDF5;
       --success-border: #A7F3D0;
+      --drive-bg: #F8FAFC;
+      --drive-border: #CBD5E1;
       --script-font-size: 16px;
     }
 
@@ -236,6 +241,7 @@
       padding: 16px 16px 0;
     }
 
+    /* CHECKLIST VIEW */
     .checklist-intro {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -275,6 +281,7 @@
       gap: 12px;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
       transition: all 0.2s ease;
+      flex-wrap: wrap;
     }
 
     .check-item.is-done {
@@ -307,7 +314,7 @@
 
     .check-info {
       flex: 1;
-      min-width: 0;
+      min-width: 160px;
       cursor: pointer;
     }
 
@@ -328,6 +335,11 @@
       border-radius: 6px;
     }
 
+    .post-tag.off-tag {
+      background: var(--alert-red-light);
+      color: var(--alert-red);
+    }
+
     .duration-tag {
       font-size: 11px;
       font-weight: 600;
@@ -346,6 +358,13 @@
       color: var(--text-muted);
     }
 
+    .check-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
     .open-script-btn {
       background: var(--primary-light);
       color: var(--primary);
@@ -355,9 +374,31 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      flex-shrink: 0;
+      white-space: nowrap;
     }
 
+    .drive-link-btn {
+      background: var(--drive-bg);
+      color: var(--text-main);
+      border: 1px solid var(--drive-border);
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+
+    .drive-link-btn:active {
+      background: #E2E8F0;
+    }
+
+    /* SINGLE SCRIPT VIEW */
     .script-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -367,10 +408,6 @@
     }
 
     .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
       margin-bottom: 14px;
       padding-bottom: 14px;
       border-bottom: 1px solid var(--border);
@@ -392,6 +429,15 @@
       border-radius: 6px;
     }
 
+    .badge-red {
+      background: var(--alert-red);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
     .badge-gray {
       background: #F1F5F9;
       color: var(--text-secondary);
@@ -406,19 +452,42 @@
       font-weight: 800;
       color: var(--text-main);
       line-height: 1.3;
+      margin-bottom: 12px;
+    }
+
+    .card-action-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
 
     .record-toggle-btn {
-      padding: 8px 12px;
+      padding: 10px 12px;
       border-radius: 10px;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 700;
       border: 1.5px solid var(--border);
       background: #FFFFFF;
       color: var(--text-secondary);
       cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .record-toggle-btn .check-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1.5px solid #CBD5E1;
+      font-size: 11px;
+      font-weight: 800;
+      color: transparent;
     }
 
     .record-toggle-btn.recorded {
@@ -427,12 +496,39 @@
       color: var(--success);
     }
 
+    .record-toggle-btn.recorded .check-icon {
+      background: var(--success);
+      border-color: var(--success);
+      color: #FFFFFF;
+    }
+
+    .upload-drive-card-btn {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1.5px solid var(--primary-border);
+      background: var(--primary-light);
+      color: var(--primary);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
     .direction-box {
       background: var(--primary-light);
       border-left: 4px solid var(--primary);
       border-radius: 10px;
       padding: 12px 14px;
       margin-bottom: 18px;
+    }
+
+    .direction-box.is-alert {
+      background: var(--alert-red-light);
+      border-left-color: var(--alert-red);
     }
 
     .direction-title {
@@ -444,10 +540,19 @@
       margin-bottom: 4px;
     }
 
+    .direction-box.is-alert .direction-title {
+      color: var(--alert-red-dark);
+    }
+
     .direction-text {
       font-size: 13.5px;
       color: #334155;
       line-height: 1.45;
+    }
+
+    .direction-box.is-alert .direction-text {
+      color: #7F1D1D;
+      font-weight: 500;
     }
 
     .takes-section-title {
@@ -591,7 +696,7 @@
     <div class="progress-box">
       <div class="progress-label">
         <span>Progresso de Captação</span>
-        <span id="progressText">0 de 6 gravados (0%)</span>
+        <span id="progressText">0 de 7 gravados (0%)</span>
       </div>
       <div class="progress-track">
         <div class="progress-fill" id="progressFill"></div>
@@ -613,12 +718,29 @@
   <main class="container" id="mainContainer"></main>
 
   <script>
+    const GOOGLE_DRIVE_FOLDER_URL = "https://drive.google.com/drive/folders/1wHbuYNH7mxmhA_yvOpcxH_AS5TJe4nsq";
+
     const SUPABASE_URL = "https://hbxrwrziibcmxsxehbcd.supabase.co";
     const SUPABASE_KEY = "sb_publishable_NYAvMAVwqpiMwRNYvlQ8Ww_MI6OnGuP";
     const API_ENDPOINT = `${SUPABASE_URL}/rest/v1/roteiros_status`;
     const LOCAL_STORAGE_KEY = "caddesign_dez_status_v1";
 
     const scriptsData = [
+      {
+        id: "Post 01",
+        tema: "1º FOP Digital Experience • Unicamp",
+        formato: "Narração em Off • ~25s",
+        isAlert: true,
+        orientacao: "Captações já realizadas no evento: este roteiro é exclusivamente para gravação de narração em off (áudio) para aplicarmos por cima do vídeo já editado. Grave em ambiente silencioso, com entonação firme e entusiasmada, e envie o áudio pelo botão 'Subir gravação'.",
+        takes: [
+          { label: "Trecho 1 • Abertura", text: "“A CadDesign esteve no primeiro FOP Digital Experience, na Unicamp, mostrando na prática como a tecnologia está mudando a rotina dos consultórios.”" },
+          { label: "Trecho 2 • Patrocínio", text: "“Como patrocinadora oficial do evento, levamos nossos materiais e trocamos experiências reais com alunos e dentistas sobre previsibilidade clínica.”" },
+          { label: "Trecho 3 • Propósito na Prática", text: "“Ver tanta gente buscando precisão e menos retrabalho na cadeira só confirma o que a gente defende todos os dias aqui no laboratório.”" },
+          { label: "Trecho 4 • Bastidores", text: "“Apoiar iniciativas como essa faz parte do nosso propósito: estar nos bastidores entregando segurança e qualidade para cada profissional.”" },
+          { label: "Trecho 5 • Encerramento (CTA)", text: "“Seguimos juntos impulsionando a odontologia digital. Conte sempre com a CadDesign!”", isCta: true }
+        ],
+        legenda: "Estivemos presentes como patrocinadores oficiais no 1º FOP Digital Experience, na Unicamp, levando nossa estrutura e trocando experiências reais com alunos e dentistas sobre previsibilidade clínica e precisão digital. Seguimos juntos nos bastidores impulsionando a odontologia digital. Conte sempre com a CadDesign!\n\n#FOPUnicamp #OdontologiaDigital #PrevisibilidadeClinica #CadDesign"
+      },
       {
         id: "Post 02",
         tema: "Atelier & Acabamento Artesanal",
@@ -842,14 +964,19 @@
               </div>
               <div class="check-info" onclick="selectTab('${item.id}')">
                 <div class="check-meta">
-                  <span class="post-tag">${item.id}</span>
+                  <span class="post-tag ${item.isAlert ? 'off-tag' : ''}">${item.id}</span>
                   <span class="duration-tag">• ${item.formato}</span>
                 </div>
                 <div class="check-title">${item.tema}</div>
               </div>
-              <button class="open-script-btn" onclick="selectTab('${item.id}')">
-                Roteiro →
-              </button>
+              <div class="check-actions">
+                <button class="open-script-btn" onclick="selectTab('${item.id}')">
+                  Roteiro →
+                </button>
+                <a class="drive-link-btn" href="${GOOGLE_DRIVE_FOLDER_URL}" target="_blank" rel="noopener noreferrer" title="Enviar gravação para a pasta no Google Drive">
+                  ↑ Subir gravação
+                </a>
+              </div>
             </div>
           `;
         }).join("");
@@ -858,7 +985,7 @@
           <div class="checklist-intro">
             <div>
               <h2>Checklist de Gravação</h2>
-              <p>Clique no quadrado para marcar ou no título para abrir a fala</p>
+              <p>Marque os gravados, abra o roteiro ou envie o arquivo para o Drive</p>
             </div>
           </div>
           <div class="checklist-list">${itemsHtml}</div>
@@ -886,22 +1013,29 @@
           <div class="card-header">
             <div>
               <div class="card-badges">
-                <span class="badge-blue">${item.id}</span>
+                <span class="${item.isAlert ? 'badge-red' : 'badge-blue'}">${item.id}</span>
                 <span class="badge-gray">${item.formato}</span>
               </div>
               <h2 class="card-title">${item.tema}</h2>
             </div>
-            <button class="record-toggle-btn ${isDone ? 'recorded' : ''}" onclick="toggleRecorded('${item.id}')">
-              ${isDone ? '✓ Gravado' : 'Marcar gravado'}
-            </button>
+            <div class="card-action-bar">
+              <button class="record-toggle-btn ${isDone ? 'recorded' : ''}" onclick="toggleRecorded('${item.id}')">
+                <span class="check-icon">✓</span>
+                <span>${isDone ? 'Gravado' : 'Marcar gravado'}</span>
+              </button>
+              <a class="upload-drive-card-btn" href="${GOOGLE_DRIVE_FOLDER_URL}" target="_blank" rel="noopener noreferrer">
+                <span>↑</span>
+                <span>Subir gravação</span>
+              </a>
+            </div>
           </div>
 
-          <div class="direction-box">
-            <div class="direction-title">Orientação Geral de Captação</div>
+          <div class="direction-box ${item.isAlert ? 'is-alert' : ''}">
+            <div class="direction-title">${item.isAlert ? 'Atenção • Gravação Apenas em Off (Áudio)' : 'Orientação Geral de Captação'}</div>
             <div class="direction-text">${item.orientacao}</div>
           </div>
 
-          <div class="takes-section-title">Roteiro de Fala (Dividido por Takes)</div>
+          <div class="takes-section-title">${item.isAlert ? 'Texto para Narração (Dividido por Trechos)' : 'Roteiro de Fala (Dividido por Takes)'}</div>
           ${takesHtml}
 
           <details class="caption-details">
