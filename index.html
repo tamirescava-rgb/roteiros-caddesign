@@ -1,22 +1,655 @@
-insert into roteiros_status (post_id, gravado) values
-  ('Post 02', false),
-  ('Post 04', false),
-  ('Post 06', false),
-  ('Post 08', false),
-  ('Post 10', false),
-  ('Post 12', false)
-on conflict (post_id) do nothing;
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>CadDesign • Roteiros de Reels (Dezembro)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --primary: #1D4ED8;
+      --primary-dark: #0F2942;
+      --primary-light: #EFF6FF;
+      --primary-border: #BFDBFE;
+      --bg: #F1F5F9;
+      --surface: #FFFFFF;
+      --text-main: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --success: #059669;
+      --success-bg: #ECFDF5;
+      --success-border: #A7F3D0;
+      --script-font-size: 16px;
+    }
 
-alter table roteiros_status enable row level security;
+    body.teleprompter-on {
+      --script-font-size: 21px;
+    }
 
-drop policy if exists "Permitir leitura publica" on roteiros_status;
-create policy "Permitir leitura publica"
-on roteiros_status for select using (true);
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-drop policy if exists "Permitir atualizacao publica" on roteiros_status;
-create policy "Permitir atualizacao publica"
-on roteiros_status for update using (true);
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding-bottom: 32px;
+    }
 
-drop policy if exists "Permitir insercao publica" on roteiros_status;
-create policy "Permitir insercao publica"
-on roteiros_status for insert with check (true);
+    .header {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+      color: #FFFFFF;
+      padding: 20px 16px 18px;
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
+      box-shadow: 0 4px 14px rgba(15, 41, 66, 0.22);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .brand-badge {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .teleprompter-btn {
+      background: #FFFFFF;
+      color: var(--primary-dark);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+      transition: transform 0.15s ease;
+    }
+
+    .teleprompter-btn:active {
+      transform: scale(0.96);
+    }
+
+    body.teleprompter-on .teleprompter-btn {
+      background: #FDE047;
+      color: #0F172A;
+    }
+
+    .header h1 {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 4px;
+    }
+
+    .header p {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .progress-box {
+      margin-top: 14px;
+      background: rgba(0, 0, 0, 0.22);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #34D399;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .sync-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .sync-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #FBBF24;
+      display: inline-block;
+    }
+
+    .sync-dot.online { background: #34D399; }
+    .sync-dot.offline { background: #FCA5A5; }
+
+    .refresh-btn {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .nav-wrapper {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(241, 245, 249, 0.95);
+      backdrop-filter: blur(8px);
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .nav-pills::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pill {
+      flex: 0 0 auto;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .pill.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+      box-shadow: 0 2px 8px rgba(29, 78, 216, 0.25);
+    }
+
+    .pill.done-pill:not(.active) {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: var(--success-border);
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px 16px 0;
+    }
+
+    .checklist-intro {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .checklist-intro h2 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .checklist-intro p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .checklist-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .check-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      transition: all 0.2s ease;
+    }
+
+    .check-item.is-done {
+      background: #F8FAFC;
+      border-color: var(--success-border);
+    }
+
+    .checkbox-touch {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 2px solid #CBD5E1;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      color: transparent;
+      font-size: 16px;
+      font-weight: 800;
+      transition: all 0.15s ease;
+    }
+
+    .check-item.is-done .checkbox-touch {
+      background: var(--success);
+      border-color: var(--success);
+      color: #FFFFFF;
+    }
+
+    .check-info {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .check-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 3px;
+      flex-wrap: wrap;
+    }
+
+    .post-tag {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .duration-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .check-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .check-item.is-done .check-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .open-script-btn {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .script-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 16px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .badge-blue {
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    .badge-gray {
+      background: #F1F5F9;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .record-toggle-btn {
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .record-toggle-btn.recorded {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .direction-box {
+      background: var(--primary-light);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+    }
+
+    .direction-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary-dark);
+      margin-bottom: 4px;
+    }
+
+    .direction-text {
+      font-size: 13.5px;
+      color: #334155;
+      line-height: 1.45;
+    }
+
+    .takes-section-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .take-block {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .take-block.cta-block {
+      background: #EFF6FF;
+      border-color: var(--primary-border);
+    }
+
+    .take-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .take-badge {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .take-speech {
+      font-size: var(--script-font-size);
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    .caption-details {
+      margin-top: 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #F8FAFC;
+      overflow: hidden;
+    }
+
+    .caption-details summary {
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .caption-details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .caption-body {
+      padding: 0 14px 14px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    .caption-text {
+      font-size: 13px;
+      color: var(--text-secondary);
+      white-space: pre-line;
+      margin-bottom: 10px;
+    }
+
+    .copy-caption-btn {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--primary-border);
+      background: #FFFFFF;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .card-footer-nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-step-btn {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .nav-step-btn.primary-step {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .nav-step-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-top">
+      <span class="brand-badge">CadDesign • Dezembro</span>
+      <button class="teleprompter-btn" id="teleprompterBtn" onclick="toggleTeleprompter()">
+        <span>Aa</span> Teleprompter
+      </button>
+    </div>
+    <h1>Roteiros de Gravação (Reels)</h1>
+    <p>Toque nos itens para marcar os vídeos gravados</p>
+
+    <div class="progress-box">
+      <div class="progress-label">
+        <span>Progresso de Captação</span>
+        <span id="progressText">0 de 6 gravados (0%)</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="sync-bar">
+        <div class="sync-status">
+          <span class="sync-dot" id="syncDot"></span>
+          <span id="syncText">Conectando ao banco...</span>
+        </div>
+        <button class="refresh-btn" onclick="fetchFromCloud()">↻ Atualizar</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="nav-wrapper">
+    <div class="nav-pills" id="navPills"></div>
+  </nav>
+
+  <main class="container" id="mainContainer"></main>
+
+  <script>
+    const SUPABASE_URL = "https://hbxrwrziibcmxsxehbcd.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_NYAvMAVwqpiMwRNYvlQ8Ww_MI6OnGuP";
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const LOCAL_STORAGE_KEY = "caddesign_dez_status_v1";
+
+    const scriptsData = [
+      {
+        id: "Post 02",
+        tema: "Atelier & Acabamento Artesanal",
+        formato: "Atelier • ~25s",
+        orientacao: "Comece com o especialista falando direto para a câmera (humanizando a marca) e alterne para takes em close das mãos do ceramista aplicando pigmento e textura na bancada sob boa iluminação, encerrando com a peça finalizada na luva.",
+        takes: [
+          { label: "Take 1 • Gancho", text: "“Você já recebeu uma prótese que ao finalizar o encaixe parecia artificial na boca do seu paciente?”" },
+          { label: "Take 2 • Explicação", text: "“Isso acontece porque a máquina consegue entregar a medida exata, mas não entende de brilho, de textura e dos detalhes do dente natural.”" },
+          { label: "Take 3 • Diferencial", text: "“Por isso aqui na CadDesign toda prótese passa pelo acabamento artesanal na bancada, para ficar com o resultado mais natural e com qualidade irretocável.”" },
+          { label: "Take 4 • Chamada (CTA)", text: "“Quer esse cuidado nos casos do seu consultório? Chama nossa equipe e seja parceiro da CadDesign.”", isCta: true }
+        ],
+        legenda: "A máquina garante o encaixe, mas é o acabamento artesanal na bancada que devolve textura e naturalidade à prótese. Na CadDesign, unimos tecnologia digital e cuidado manual em cada caso. Quer esse padrão na sua clínica? Chame nossa equipe e envie seu próximo caso.\n\n#ProteseDental #AtelierCeramico #EsteticaDental #CadDesign"
+      },
+      {
+        id: "Post 04",
+        tema: "Bastidores CadDesign (Fluxo de Produção)",
+        formato: "Bastidores • ~35s a 40s",
+        orientacao: "Vídeo dinâmico acompanhando cada etapa real do laboratório conforme a narração: cadista conferindo o arquivo na tela, fresadora de 5 eixos em movimento, acabamento manual na bancada e conferência final antes do envio.",
+        takes: [
+          { label: "Take 1 • Gancho", text: "“Vem comigo acompanhar os bastidores de como produzimos o seu pedido antes da peça voltar pra você?”" },
+          { label: "Take 2 • Conferência CAD", text: "“Primeiro, a nossa equipe abre o arquivo no computador e confere cada detalhe. Se tiver algo que indique qualquer problema na finalização, realizamos os ajustes.”" },
+          { label: "Take 3 • Fresadora 5 Eixos", text: "“Com tudo aprovado, entra a nossa fresadora de cinco eixos. É ela que copia seu projeto com precisão milimétrica.”" },
+          { label: "Take 4 • Bancada e Validação", text: "“Depois, é na bancada que acontece o acabamento manual, que permite todos os detalhes como em um dente natural. Peça pronta, é hora de fazermos uma última avaliação que garante que está tudo perfeito para chegar até sua clínica.”" },
+          { label: "Take 5 • Chamada (CTA)", text: "“Quer essa tranquilidade nos bastidores da sua rotina? Fale com nossa equipe.”", isCta: true }
+        ],
+        legenda: "Do recebimento do pedido à entrega na clínica: um fluxo pensado para eliminar retrabalhos e proteger a sua agenda. Com conferência prévia, fresadora de 5 eixos e acabamento artesanal, cuidamos de cada etapa para você atender sem imprevistos. Seja um parceiro CadDesign!\n\n#Bastidores #Fresadora5Eixos #FluxoDigital #CadDesign"
+      },
+      {
+        id: "Post 06",
+        tema: "Placa de Bruxismo CAD/CAM",
+        formato: "Produto em Destaque • ~20s",
+        orientacao: "F
